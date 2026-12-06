@@ -1,6 +1,5 @@
 import OpenAI from "openai";
-// @ts-ignore
-import pdfParse from "pdf-parse";
+import { PDFParse } from "pdf-parse";
 import { CustomError } from "../../../shared/errors/custom.error.js";
 import { IATSAnalysisResponse } from "../types/ai.types.js";
 import { env } from "../../../config/env.js";
@@ -75,9 +74,9 @@ export class AIService {
   }
 
   async parsePDFBuffer(buffer: Buffer): Promise<string> {
+    const parser = new PDFParse({ data: new Uint8Array(buffer) });
     try {
-      // @ts-ignore
-      const parsed = await pdfParse(buffer);
+      const parsed = await parser.getText();
       const text = (parsed.text || "").trim();
       if (!text) {
         throw new CustomError("Could not extract readable text from the uploaded PDF.", 400, "UNSUPPORTED_FILE");
@@ -86,6 +85,8 @@ export class AIService {
     } catch (err: any) {
       if (err instanceof CustomError) throw err;
       throw new CustomError(`Failed to parse PDF: ${err.message}`, 400, "UNSUPPORTED_FILE");
+    } finally {
+      await parser.destroy().catch(() => {});
     }
   }
 
