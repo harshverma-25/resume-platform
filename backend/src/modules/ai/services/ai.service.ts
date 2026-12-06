@@ -5,9 +5,10 @@ import { IATSAnalysisResponse } from "../types/ai.types.js";
 import { env } from "../../../config/env.js";
 
 const FREE_MODELS = [
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "meta-llama/llama-3-8b-instruct:free",
-  "qwen/qwen3-next-80b-a3b-instruct:free"
+  "nvidia/nemotron-3.5-lightning:free",
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "openrouter/free"
 ];
 
 export class AIService {
@@ -21,7 +22,7 @@ export class AIService {
       this.openai = new OpenAI({
         baseURL: "https://openrouter.ai/api/v1",
         apiKey: env.OPENROUTER_API_KEY,
-        timeout: 25000,
+        timeout: 20000,
         defaultHeaders: {
           "HTTP-Referer": env.SITE_URL,
           "X-Title": "Resume Builder"
