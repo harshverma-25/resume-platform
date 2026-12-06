@@ -1,0 +1,30 @@
+# Node modules
+node_modules/
+
+# Env files (never commit secrets)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+
+# Build folders
+dist/
+build/
+
+# Coverage
+coverage/
+
+# Vercel / Next
+.next/
+
+# Misc
+*.local
