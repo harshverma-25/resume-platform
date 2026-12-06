@@ -15,31 +15,128 @@ import Layout from "@/components/Layout";
 import api from "@/lib/api";
 
 const LOADING_STEPS = [
-  "Extracting text from PDF...",
-  "Reviewing resume structure and sections...",
-  "Evaluating ATS compatibility and keywords...",
-  "Finalizing feedback...",
+  {
+    title: "Extracting text from PDF",
+    detail: "Reading layout, sections, and formatting",
+  },
+  {
+    title: "Evaluating ATS compatibility",
+    detail: "Checking structure, readability, and parseability",
+  },
+  {
+    title: "Matching industry keywords",
+    detail: "Scanning technical skills and impact metrics",
+  },
+  {
+    title: "Generating tailored feedback",
+    detail: "Reviewing projects and preparing suggestions",
+  },
 ];
 
-function AnalysisLoadingState({ step }) {
+function AnalysisLoadingState({ step, elapsedSeconds, fileName }) {
+  const progress = Math.min(94, Math.round(((step + 1) / LOADING_STEPS.length) * 85 + Math.min(9, elapsedSeconds * 0.4)));
+
   return (
-    <div className="max-w-lg mx-auto py-16">
-      <div className="p-7 rounded-2xl bg-zinc-900/70 border border-white/[0.08] shadow-xl shadow-black/20 space-y-4">
-        <div className="flex items-center justify-between text-xs text-zinc-400">
-          <span>Analyzing resume</span>
-          <span className="px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08]">
-            {step + 1} / {LOADING_STEPS.length}
-          </span>
+    <div className="space-y-6">
+      {/* Main Progress Card */}
+      <div className="max-w-2xl mx-auto p-6 sm:p-7 rounded-2xl bg-white/[0.04] backdrop-blur-md border border-white/[0.1] shadow-xl shadow-black/20 space-y-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="relative w-11 h-11 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0">
+              <div className="w-5 h-5 rounded-full border-2 border-zinc-600 border-t-white animate-spin" />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-white">
+                {LOADING_STEPS[step]?.title ?? "Analyzing resume"}
+              </h2>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                {LOADING_STEPS[step]?.detail ?? "Please wait a moment..."}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-[11px] font-medium text-zinc-300 tabular-nums">
+              {elapsedSeconds}s
+            </span>
+          </div>
         </div>
-        <p className="text-base font-medium text-zinc-100">
-          {LOADING_STEPS[step] ?? "Processing..."}
-        </p>
-        <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
+
+        {/* File pill + Progress bar */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between text-xs text-zinc-500">
+            <span className="truncate max-w-[240px] sm:max-w-sm flex items-center gap-1.5 text-zinc-400">
+              <FiFileText size={12} className="shrink-0" />
+              <span className="truncate">{fileName || "resume.pdf"}</span>
+            </span>
+            <span className="tabular-nums text-zinc-400">{progress}%</span>
+          </div>
+          <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-zinc-300 via-white to-zinc-300 rounded-full transition-all duration-700 ease-out"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Step Checklist */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          {LOADING_STEPS.map((item, idx) => {
+            const isDone = idx < step;
+            const isActive = idx === step;
+            return (
+              <div
+                key={item.title}
+                className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-xs transition-all duration-300 ${
+                  isDone
+                    ? "bg-emerald-500/[0.06] border-emerald-500/20 text-emerald-300"
+                    : isActive
+                    ? "bg-white/[0.06] border-white/15 text-white"
+                    : "bg-white/[0.015] border-white/[0.05] text-zinc-500"
+                }`}
+              >
+                {isDone ? (
+                  <FiCheck size={13} className="text-emerald-400 shrink-0" />
+                ) : isActive ? (
+                  <span className="w-2 h-2 rounded-full bg-white animate-pulse shrink-0 ml-0.5 mr-0.5" />
+                ) : (
+                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-700 shrink-0 ml-0.5 mr-0.5" />
+                )}
+                <span className="truncate">{item.title}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Subtle Skeleton Preview of Upcoming Report */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 opacity-60">
+        <div className="p-6 rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/[0.08] flex flex-col items-center justify-center gap-4">
+          <div className="h-3 w-20 rounded-full bg-white/[0.07] animate-pulse" />
+          <div className="w-24 h-24 rounded-full border-4 border-white/[0.08] animate-pulse" />
+          <div className="h-5 w-24 rounded-full bg-white/[0.07] animate-pulse" />
+        </div>
+
+        <div className="md:col-span-2 p-6 rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/[0.08] flex flex-col justify-center gap-3">
+          <div className="h-3 w-20 rounded-full bg-white/[0.07] animate-pulse" />
+          <div className="h-3.5 w-full rounded-full bg-white/[0.06] animate-pulse" />
+          <div className="h-3.5 w-11/12 rounded-full bg-white/[0.06] animate-pulse" />
+          <div className="h-3.5 w-4/5 rounded-full bg-white/[0.06] animate-pulse" />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 opacity-50">
+        {[1, 2].map((i) => (
           <div
-            className="h-full bg-white rounded-full transition-all duration-500"
-            style={{ width: `${((step + 1) / LOADING_STEPS.length) * 100}%` }}
-          />
-        </div>
+            key={i}
+            className="p-6 rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/[0.08] space-y-3"
+          >
+            <div className="h-4 w-28 rounded-full bg-white/[0.08] animate-pulse" />
+            <div className="h-3 w-full rounded-full bg-white/[0.05] animate-pulse" />
+            <div className="h-3 w-5/6 rounded-full bg-white/[0.05] animate-pulse" />
+            <div className="h-3 w-4/6 rounded-full bg-white/[0.05] animate-pulse" />
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -49,23 +146,34 @@ export default function AtsScorePage() {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
 
   useEffect(() => {
     if (!loading) return;
     setLoadingStep(0);
-    const interval = setInterval(() => {
+    setElapsedSeconds(0);
+
+    const stepInterval = setInterval(() => {
       setLoadingStep((prev) => {
         const next = prev + 1;
         if (next >= LOADING_STEPS.length - 1) {
-          clearInterval(interval);
+          clearInterval(stepInterval);
           return LOADING_STEPS.length - 1;
         }
         return next;
       });
-    }, 4000);
-    return () => clearInterval(interval);
+    }, 3500);
+
+    const timerInterval = setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+
+    return () => {
+      clearInterval(stepInterval);
+      clearInterval(timerInterval);
+    };
   }, [loading]);
 
   const handleFileChange = (e) => {
@@ -188,7 +296,13 @@ export default function AtsScorePage() {
         </div>
 
         {/* Loading */}
-        {loading && <AnalysisLoadingState step={loadingStep} />}
+        {loading && (
+          <AnalysisLoadingState
+            step={loadingStep}
+            elapsedSeconds={elapsedSeconds}
+            fileName={file?.name}
+          />
+        )}
 
         {/* Upload State */}
         {!loading && !result && (
